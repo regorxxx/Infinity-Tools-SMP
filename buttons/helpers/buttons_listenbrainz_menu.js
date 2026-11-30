@@ -1,5 +1,5 @@
 ﻿'use strict';
-//06/10/26
+//30/11/26
 
 /* exported listenBrainzMenu */
 
@@ -1462,7 +1462,7 @@ function listenBrainzMenu({ bSimulate = false } = {}) {
 						const token = bListenBrainz ? getToken() : null;
 						if (!token) { return; }
 						const user = await lb.retrieveUser(token);
-						if (isString(user)) { _runCmd('CMD /C START https://listenbrainz.org/user/' + user + '/playlists/', false); }
+						if (isString(user)) { _runCmd('CMD /C START https://listenbrainz.org/user/' + user, false); }
 					}, flags: bListenBrainz ? MF_STRING : MF_GRAYED
 				});
 			}

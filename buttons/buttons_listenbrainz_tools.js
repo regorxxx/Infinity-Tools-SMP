@@ -1,5 +1,5 @@
 ﻿'use strict';
-//02/10/26
+//30/11/26
 
 /*
 	Integrates ListenBrainz feedback and recommendations statistics within foobar2000 library.
@@ -168,7 +168,7 @@ addButton({
 				info = 'Playlist:		' + (plman.ActivePlaylist === -1 ? '-none-' : plman.GetPlaylistName(plman.ActivePlaylist)) + infoMul + '\n';
 				info += tfo.EvalWithMetadb(sel);
 			}
-			info += '\nToken:\t\t' + (bListenBrainz ? 'Ok' : ' -missing token-');
+			info += '\nToken:\t\t' + (bListenBrainz ? 'Ok' + ' (' + user + ')' : ' -missing token-');
 			info += '\nUser Playlists:\t' + (this.userPlaylists.recommendations.length ? 'Ok' : ' -missing-');
 			info += '\nCache:\t\t' + (data.length ? Object.keys(data[0][1]).length : 0) + ' item(s)';
 			if (bShift || bInfo) {

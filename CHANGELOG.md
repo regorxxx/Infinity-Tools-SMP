@@ -35,6 +35,7 @@
 - Fingerprint tools: improved console logging, reducing spamming and adding errors on file saving (except OOM errors).
 - Fingerprint tools: warns when foobar2000 is not configured to read the full fingerprint tag on ChromaPrint fast entry, previously was only done on the standard one.
 - Fingerprint tools: greatly improved database structure to reduce file size and memory usage.
+- ListenBrainz tools: button tooltip now shows the user associated to token.
 - Buttons: minor changes to some preset names to better reflect buttons used.
 - UI: some menus now have default actions set (bold text), if JS-Host allows it. This is only a minor display detail without any associated functionality.
 - UI: after changing buttons text color, a popup will ask to adjust active button color based on it.
@@ -61,6 +62,7 @@
 ### Removed
 ### Fixed
 - ListenBrainz: workaround for server-side error regarding artists lookup (https://datasets.listenbrainz.org/artist-lookup).
+- ListenBrainz tools: menu entry which opens user's page links to global page instead of playlists page.
 - Buttons: added default settings to 'Volume display' preset so display TF button actually shows some volume-related display instead of the default settings value (rating display). Seems it was forgotten when first released.
 - Fingerprint tools: fixed error related to tag matching and ffprobe usage ('Read directly from files' option).
 - Fingerprint tools: reduced database split size to avoid OOM errors.
