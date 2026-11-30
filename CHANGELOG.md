@@ -68,6 +68,7 @@
 - Fingerprint tools: reduced database split size to avoid OOM errors.
 - Fingerprint tools: missing button ID at properties. Settings will be lost on update.
 - Playlist Tools\Statistics search: unwanted double space on playlist names in some cases.
+- Wrapped: fix crash in some cases at stats calculation if no tracks are found.
 - Music Map: missing html file. See [here](https://hydrogenaudio.org/index.php/topic,128978.msg1091256.html#msg1091256).
 - UI: fixed icons not being properly drawn for text colors different than black or white in some cases. Bug introduced at [v2.1.0](#210---2026-08-24). See [here](https://hydrogenaudio.org/index.php/topic,128978.msg1087037.html#msg1087037).
 - UI: fixed incompatibility with JSplitter v4.2.0+ or v3.9.0+.

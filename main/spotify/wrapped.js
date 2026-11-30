@@ -1,6 +1,6 @@
 ﻿
 'use strict';
-//28/09/26
+//30/11/26
 
 /* exported wrapped */
 
@@ -971,25 +971,29 @@ const wrapped = {
 			}).flat(Infinity);
 			const handleList = new FbMetadbHandleList(tracks.map((track) => track.handle));
 			// Tracks never played break the sorting with N/A
-			const tfFirst = fb.TitleFormat(globTags.sortFirstPlayed);
-			handleList.OrderByFormat(tfFirst, 1);
-			const first = handleList[0];
-			const tfLast = fb.TitleFormat(globTags.sortLastPlayed);
-			handleList.OrderByFormat(tfLast, -1);
-			const last = handleList[0];
-			this.stats.time.first.date = new Date(tfFirst.EvalWithMetadb(first));
-			this.stats.time.first.handle = first;
-			this.stats.time.last.date = new Date(tfLast.EvalWithMetadb(last));
-			this.stats.time.last.handle = last;
-			['first', 'last'].some((k) => {
-				if (this.stats.time[k].date.toString() === 'Invalid Date') {
-					if (this.settings.logOpt.bError) {
-						console.log('computeListensStats: ' + k + ' track played reports an invalid date.');
-						console.log(this.stats.time[k].handle);
+			if (handleList.Count) {
+				const tfFirst = fb.TitleFormat(globTags.sortFirstPlayed);
+				handleList.OrderByFormat(tfFirst, 1);
+				const first = handleList[0];
+				const tfLast = fb.TitleFormat(globTags.sortLastPlayed);
+				handleList.OrderByFormat(tfLast, -1);
+				const last = handleList[0];
+				this.stats.time.first.date = new Date(tfFirst.EvalWithMetadb(first));
+				this.stats.time.first.handle = first;
+				this.stats.time.last.date = new Date(tfLast.EvalWithMetadb(last));
+				this.stats.time.last.handle = last;
+				['first', 'last'].some((k) => {
+					if (this.stats.time[k].date.toString() === 'Invalid Date') {
+						if (this.settings.logOpt.bError) {
+							console.log('computeListensStats: ' + k + ' track played reports an invalid date.');
+							console.log(this.stats.time[k].handle);
+						}
+						return true;
 					}
-					return true;
-				}
-			});
+				});
+			} else if (this.settings.logOpt.bError) {
+				console.log('computeListensStats: no track played.');
+			}
 		}
 		this.stats.time.mean.listensPerDay = Math.round(this.stats.listens.total / this.stats.time.range.days);
 		this.stats.time.mean.listensPerDay = this.stats.time.mean.listensPerDay > 1
