@@ -1,5 +1,5 @@
 ﻿'use strict';
-//29/07/26
+//30/11/26
 
 /*
 	Fingerprint tag (Chromaprint)
@@ -8,9 +8,9 @@
  */
 
 include('..\\helpers\\helpers_xxx.js');
-/* global globTags:readable */
+/* global globTags:readable, checkCompatible:readable */
 include('..\\helpers\\buttons_xxx.js');
-/* global buttonsBar:readable, addButton:readable, ThemedButton:readable */
+/* global getUniquePrefix:readable, buttonsBar:readable, addButton:readable, ThemedButton:readable */
 include('..\\helpers\\helpers_xxx_file.js');
 /* global _copyDependencies:readable */
 include('..\\helpers\\helpers_xxx_prototypes.js');
@@ -30,6 +30,9 @@ var prefix = 'fp'; // NOSONAR[global]
 
 if (!window.ScriptInfo.Name) { window.DefineScript('Fingerprint Tools button', { author: 'regorxxx', features: { drag_n_drop: false } }); }
 
+checkCompatible();
+
+prefix = getUniquePrefix(prefix, ''); // Puts new ID before '_'
 var newButtonsProperties = { // NOSONAR[global]
 	fpTagC: ['Chromaprint Fingerprint tag', globTags.acoustidFP, { func: isString }, globTags.acoustidFP],
 	bMergeC: ['Merge Chromaprint values sep by \', \' into one', true, { func: isBoolean }, true],
