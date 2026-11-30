@@ -51,6 +51,7 @@
 - Wrapped: replaced Spotify artist images download with a new framework which can download images from multiple sources. Currently using last.fm.
 - Wrapped: added fallback 'no artist' img in case no local/online image is found.
 - Wrapped: improved image download and processing.
+- Wrapped: allow ListenBrainz listens processing for entire listening history.
 - Helpers: updated helpers.
 - Helpers: replaced nircmd.exe with nircmdc.exe so all recycle bin errors are directly handled by console.
 - Readmes: cleanup of Playlist Tools readmes submenu, with better layout (compatible with dark mode).

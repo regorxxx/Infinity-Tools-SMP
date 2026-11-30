@@ -1,5 +1,5 @@
 ﻿'use strict';
-//17/04/26
+//30/11/26
 
 /*
 	Top X Tracks From Date
@@ -484,9 +484,9 @@ function getPlayCount(handleList, timePeriod, timeKey = null, fromDate = new Dat
  * @name getPlayCountV2
  * @kind function
  * @param {FbMetadbHandleList} handleList
- * @param {number} timePeriod - Single year or number of time units
+ * @param {number} timePeriod - Single year or number of time units. If not provided, entire listening history is used.
  * @param {'Days'|'Weeks'} timeKey? - Time units, null to use single years
- * @param {Date} fromDate? - Reference date for usage with time periods based on time units
+ * @param {Date} fromDate? - Reference date for usage with time periods based on time units. If not provided, current date is used.
  * @param {boolean} bFakeListens? - Fill listens when there is no play times available
  * @param {{user?: '', token:string, bOffline:boolean}} listenBrainz - [={user: '', token: '', bOffline: true}] ListenBrainz settings to retrieve playcounts. If no token provided, it's skipped. If no user is provided, it's retrieved from token
  * @returns {Promise.<{ idx: number; playCount: number; listens: Date[]; }[]>}
@@ -511,6 +511,10 @@ async function getPlayCountV2(handleList, timePeriod, timeKey = null, fromDate =
 		_b(globTags.playCount)
 	).EvalWithMetadbs(handleList);
 	let lbData;
+	if (!timePeriod && !timeKey) {
+		timePeriod = Infinity; timeKey = 'Weeks';
+		if (!fromDate) { fromDate = new Date(); }
+	}
 	if (listenBrainz && (listenBrainz.token || listenBrainz.user || '').length) {
 		/* global ListenBrainz:readable */
 		if (!listenBrainz.user) { listenBrainz.user = await ListenBrainz.retrieveUser(listenBrainz.token, false); }
