@@ -1,6 +1,6 @@
 ﻿
 'use strict';
-//30/11/26
+//04/12/26
 
 /* exported wrapped */
 
@@ -1939,7 +1939,7 @@ const wrapped = {
 	 * @returns {string}
 	*/
 	getTrackImg: function (handle) {
-		return utils.GetAlbumArtAsyncV2(void (0), handle);
+		return utils.GetAlbumArtAsyncV2(window.ID, handle);
 
 	},
 	/**
