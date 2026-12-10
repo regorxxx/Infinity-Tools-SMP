@@ -29,6 +29,7 @@
 		- bCreatePlaylist, by default false.
 		- All logging is disabled except showing final selection at console log.
 - Installation: added support for [foo_component_update_checker](https://github.com/p2ashiura/foo_component_update_checker). Those who use that component, will get automatic notifications about package updates from now on (not nightlies).
+- Installation: initial support for [foo_js_panel](https://github.com/santiagorod92/foo_js_panel) v1.17.2+. Note any errors regarding scripts on such JS-Host should be reported to component dev first.
 ### Changed
 - Quickmatch: playlist name is now configurable with dynamic variables based on entries.
 - Quicksearch: playlist name is now configurable with dynamic variables based on entries.
@@ -60,6 +61,8 @@
 - Installation: new user fonts feature which allows to override or load any custom font in JSplitter by adding them at '[FB2K_PROFILE]\js_data\fonts' folder. Additionally package has real time built-in support for up to 7 different popular emoji fonts (also for flags), ready to be used at any custom font field. See [here](https://hydrogenaudio.org/index.php/topic,130149.msg1090600.html#msg1090600) for more info.
 - Installation: package description will now contain the build timestamp ('Package built: YYYY/MM/DD hh:mm') as first line; meant to be used on nightlies (which don't follow semVer).
 - Installation: new installations will use D2D draw mode by default.
+- Installation: minimum JSplitter version is now v4.4.6+ or v3.9.14+.
+- Installation: minimum foobar2000 version is now v1.6.20.
 - Presets: updated CUI and DUI key presets as seen [here](https://hydrogenaudio.org/index.php/topic,130125.msg1090396.html#msg1090396) to reflect foo_tftags usage.
 ### Removed
 ### Fixed

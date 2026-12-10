@@ -1,5 +1,5 @@
 ﻿'use strict';
-//17/10/26
+//10/12/26
 
 /* exported extendGR, checkCompatible */
 
@@ -48,7 +48,9 @@ if (!window.Parent) {
 			? 'foo_uie_jsplitter'
 			: fb.ComponentPath.toLowerCase().includes('foo_spider_monkey_panel')
 				? 'foo_spider_monkey_panel'
-				: 'unknown'
+				: fb.ComponentPath.toLowerCase().includes('foo_js_panel')
+					? 'foo_js_panel'
+					: 'unknown'
 	});
 }
 
@@ -690,19 +692,20 @@ function isCompatible(requiredVersionStr = '1.6.1', target = 'foo_spider_monkey_
 	target = target.toLowerCase();
 	const isJsHost = target !== 'fb';
 	const hostMatch = target === window.Parent;
+	const bSameMajorVer = target === 'foo_uie_jsplitter';
 	return isJsHost
-		? hostMatch && compareVersions(utils.Version.split('.'), requiredVersionStr.split('.'), target === 'foo_uie_jsplitter')
+		? hostMatch && compareVersions(utils.Version.split('.'), requiredVersionStr.split('.'), bSameMajorVer)
 		: compareVersions(fb.Version.split('.'), requiredVersionStr.split('.'));
 }
 
-function checkCompatible(releases = [[{ version: '1.6.1', target: 'foo_spider_monkey_panel' }, { version: '3.6.1', target: 'foo_uie_jsplitter' }, { version: '4.0.0', target: 'foo_uie_jsplitter' }], [{ version: '1.4.0', target: 'fb' }]], bPopup = true) {
+function checkCompatible(releases = [[{ version: '1.6.1', target: 'foo_spider_monkey_panel' }, { version: '3.9.14', target: 'foo_uie_jsplitter' }, { version: '4.4.6', target: 'foo_uie_jsplitter' }, { version: '1.17.2', target: 'foo_js_panel' }], [{ version: '1.6.20', target: 'fb' }]], bPopup = true) {
 	const out = releases.every((r) => Array.isArray(r)
 		? r.some((sr) => isCompatible(sr.version, sr.target))
 		: isCompatible(r.version, r.target)
 	);
 	if (!out && bPopup) {
 		const formatRelease = (r) => {
-			const isJsHost = r.target === 'foo_spider_monkey_panel' || r.target === 'foo_uie_jsplitter' && r.target !== 'fb';
+			const isJsHost = (r.target === 'foo_spider_monkey_panel' || r.target === 'foo_uie_jsplitter' || r.target === 'foo_js_panel') && r.target !== 'fb';
 			return isJsHost
 				? 'Js Host Component: ' + r.target + ' v' + r.version
 				: 'foobar2000: v' + r.version;
