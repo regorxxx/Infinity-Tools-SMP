@@ -1,5 +1,5 @@
 ﻿'use strict';
-//04/12/26
+//09/12/26
 
 /* exported _background */
 
@@ -1849,7 +1849,7 @@ function _background({
 	 */
 	this.applyArtColors = (bRepaint) => {
 		if (!this.callbacks.artColors) { return false; }
-		this.callbacks.artColors(this.getArtColors(), void (0), bRepaint);
+		this.callbacks.artColors.call(this, this.getArtColors(), void (0), bRepaint);
 	};
 	/**
 	 * Called when colors are extracted from art, to use as color server
@@ -1861,7 +1861,7 @@ function _background({
 	 */
 	this.notifyArtColors = () => {
 		if (!this.callbacks.artColorsNotify) { return false; }
-		return this.callbacks.artColorsNotify(this.getArtColors());
+		return this.callbacks.artColorsNotify.call(this, this.getArtColors());
 	};
 	/** @type {boolean} */
 	this.useColors; // NOSONAR
@@ -2125,7 +2125,7 @@ function _background({
 	*/
 	this.updateVisualizer = (col, bForceDefaults) => {
 		if (typeof vis === 'undefined' || !this.visualizer) { return false; }
-		if (!bForceDefaults && this.callbacks.visualizerColors) { return this.callbacks.visualizerColors(col ? [col] : this.getArtColors()); }
+		if (!bForceDefaults && this.callbacks.visualizerColors) { return this.callbacks.visualizerColors.call(this, col ? [col] : this.getArtColors()); }
 		else {
 			const colArray = this.getArtColors();
 			if (!col) {

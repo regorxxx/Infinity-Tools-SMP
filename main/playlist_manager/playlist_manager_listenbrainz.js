@@ -1,5 +1,5 @@
 ﻿'use strict';
-//09/10/26
+//10/12/26
 
 /* exported ListenBrainz */
 
@@ -132,8 +132,8 @@ ListenBrainz.listensCache = {
 						bypassCache: true
 					}).then(
 						(resolve) => {
-							const response = JSON.parse(resolve);
-							return Object.hasOwn(response, 'payload') ? response.payload.listens[0] : null;
+							const response = _jsonParse(resolve);
+							return response && Object.hasOwn(response, 'payload') ? response.payload.listens[0] : null;
 						},
 						(reject) => null // eslint-disable-line no-unused-vars
 					);
@@ -147,8 +147,8 @@ ListenBrainz.listensCache = {
 						bypassCache: true
 					}).then(
 						(resolve) => {
-							const response = JSON.parse(resolve);
-							return Object.hasOwn(response, 'payload') ? response.payload.listens[0] : null;
+							const response = _jsonParse(resolve);
+							return response && Object.hasOwn(response, 'payload') ? response.payload.listens[0] : null;
 						},
 						(reject) => null // eslint-disable-line no-unused-vars
 					);
@@ -188,7 +188,7 @@ ListenBrainz.listensCache = {
 		if (bForce || (await this.validate(user, token, maxDate, minDate))) {
 			// Try to reuse data without loading file, caching the string is faster than cloning entire object on every call
 			const data = this.volatileCache
-				? JSON.parse(this.volatileCache)
+				? _jsonParse(this.volatileCache)
 				: _isFile(this.getFile(user))
 					? _jsonParseFileCheck(this.getFile(user), 'ListenBrainz listens cache file', 'ListenBrainz', utf8)
 					: null;
@@ -268,13 +268,15 @@ ListenBrainz.lookupArtistMBIDsByName = function lookupArtistMBIDsByName(names, b
 		}).then(
 			(resolve) => {
 				if (resolve) {
-					const response = JSON.parse(resolve); // [{artist_mbid, artist_name, artist_sortname, type}, ...]
-					if (response && response.artists) {
-						const artist = response.artists[0];
-						if (artist.score >= 90) {
-							return { name: artist.name, mbid: artist.id };
+					const response = _jsonParse(resolve); // [{artist_mbid, artist_name, artist_sortname, type}, ...]
+					if (response) {
+						if (response.artists) {
+							const artist = response.artists[0];
+							if (artist.score >= 90) {
+								return { name: artist.name, mbid: artist.id };
+							}
 						}
-					}
+					} else { console.log('lookupArtistMBIDsByName: error parsing server data'); }
 				}
 				return null;
 			},
@@ -386,7 +388,7 @@ ListenBrainz.joinArtistMBIDs = function joinArtistMBIDs(artists, MBIDs, token, b
 	}).then(
 		(resolve) => {
 			if (resolve) {
-				const response = JSON.parse(resolve); // [{artist_mbid, artist_name, artist_sortname, type}, ...]
+				const response = _jsonParse(resolve); // [{artist_mbid, artist_name, artist_sortname, type}, ...]
 				if (response) {
 					response.forEach((found) => {
 						const result = results.find((m) => m.mbid === found.artist_mbid);
@@ -397,7 +399,7 @@ ListenBrainz.joinArtistMBIDs = function joinArtistMBIDs(artists, MBIDs, token, b
 							}
 						}
 					});
-				}
+				} else { console.log('joinArtistMBIDs: error parsing server data'); }
 			}
 			return bInverse
 				? artists.map((artist) => {
@@ -485,11 +487,13 @@ ListenBrainz.exportPlaylist = async function exportPlaylist(pls, root = '', toke
 		(resolve) => {
 			console.log('exportPlaylist: ' + resolve);
 			if (resolve) {
-				const response = JSON.parse(resolve);
-				if (response.playlist_mbid && response.playlist_mbid.length) {
-					console.log('Playlist URL: ' + this.getPlaylistURL(response));
-					return response.playlist_mbid;
-				}
+				const response = _jsonParse(resolve);
+				if (response) {
+					if (response.playlist_mbid && response.playlist_mbid.length) {
+						console.log('Playlist URL: ' + this.getPlaylistURL(response));
+						return response.playlist_mbid;
+					}
+				} else { console.log('exportPlaylist: error parsing server data'); }
 				return '';
 			}
 			return '';
@@ -533,26 +537,9 @@ ListenBrainz.syncPlaylist = function syncPlaylist(pls, root = '', token = '', bL
 		(resolve) => { // After deleted all online tracks, add all offline tracks
 			console.log('syncPlaylist: ' + resolve);
 			if (resolve) {
-				const response = JSON.parse(resolve);
-				if (response.status === 'ok') {
-					if (handleList.Count) {
-						return this.addPlaylist(pls, handleList, void (0), token, bLookupMBIDs);
-					} else {
-						console.log('Playlist URL: ' + this.getPlaylistURL(pls));
-						return pls.playlist_mbid;
-					}
-				}
-				return '';
-			}
-			return '';
-		},
-		async (reject) => { // If the online playlist was already empty, let's simply add the new tracks
-			console.log('syncPlaylist: ' + reject.status + ' ' + reject.responseText);
-			if (reject.responseText.length) {
-				const response = JSON.parse(reject.responseText);
-				if (response.error === 'Failed to deleting recordings from the playlist. Please try again.') { // Playlist file was empty
-					const jspf = await this.importPlaylist(pls, token);
-					if (jspf.playlist.track.length === 0) {
+				const response = _jsonParse(resolve);
+				if (response) {
+					if (response.status === 'ok') {
 						if (handleList.Count) {
 							return this.addPlaylist(pls, handleList, void (0), token, bLookupMBIDs);
 						} else {
@@ -560,9 +547,30 @@ ListenBrainz.syncPlaylist = function syncPlaylist(pls, root = '', token = '', bL
 							return pls.playlist_mbid;
 						}
 					}
-				} else if (response.code === 404 && response.error === ('Cannot find playlist: ' + pls.playlist_mbid)) { // Playlist file had a MBID not found on server
-					return this.exportPlaylist(pls, root, token);
-				}
+				} else { console.log('syncPlaylist: error parsing server data'); }
+				return '';
+			}
+			return '';
+		},
+		async (reject) => { // If the online playlist was already empty, let's simply add the new tracks
+			console.log('syncPlaylist: ' + reject.status + ' ' + reject.responseText);
+			if (reject.responseText.length) {
+				const response = _jsonParse(reject.responseText);
+				if (response) {
+					if (response.error === 'Failed to deleting recordings from the playlist. Please try again.') { // Playlist file was empty
+						const jspf = await this.importPlaylist(pls, token);
+						if (jspf.playlist.track.length === 0) {
+							if (handleList.Count) {
+								return this.addPlaylist(pls, handleList, void (0), token, bLookupMBIDs);
+							} else {
+								console.log('Playlist URL: ' + this.getPlaylistURL(pls));
+								return pls.playlist_mbid;
+							}
+						}
+					} else if (response.code === 404 && response.error === ('Cannot find playlist: ' + pls.playlist_mbid)) { // Playlist file had a MBID not found on server
+						return this.exportPlaylist(pls, root, token);
+					}
+				} else { console.log('syncPlaylist: error parsing server data'); }
 				return '';
 			}
 			return '';
@@ -609,11 +617,13 @@ ListenBrainz.addPlaylist = async function addPlaylist(pls, handleList, offset, t
 			(resolve) => {
 				console.log('addPlaylist: ' + resolve);
 				if (resolve) {
-					const response = JSON.parse(resolve);
-					if (response.status === 'ok') {
-						console.log('Playlist URL: ' + this.getPlaylistURL(pls));
-						return pls.playlist_mbid;
-					}
+					const response = _jsonParse(resolve);
+					if (response) {
+						if (response.status === 'ok') {
+							console.log('Playlist URL: ' + this.getPlaylistURL(pls));
+							return pls.playlist_mbid;
+						}
+					} else { console.log('addPlaylist: error parsing server data'); }
 					return '';
 				}
 				return '';
@@ -668,15 +678,17 @@ ListenBrainz.importPlaylist = function importPlaylist(pls, token) { // NOSONAR
 	}).then(
 		(resolve) => {
 			if (resolve) { // Ensure it matches the ID
-				const jspf = JSON.parse(resolve);
-				if (jspf && jspf.playlist && jspf.playlist.identifier && pls.playlist_mbid === jspf.playlist.identifier.replace(this.regEx, '')) {
-					console.log('importPlaylist: ' + JSON.stringify({ creator: jspf.playlist.creator, identifier: jspf.playlist.identifier, tracks: jspf.playlist.track.length }));
-					Object.defineProperty(jspf.playlist, 'description', { // Remap description to annotation
-						set: function (x) { this.annotation = x; },
-						get: function () { return this.annotation; }
-					});
-					return jspf;
-				}
+				const jspf = _jsonParse(resolve);
+				if (jspf) {
+					if (jspf.playlist && jspf.playlist.identifier && pls.playlist_mbid === jspf.playlist.identifier.replace(this.regEx, '')) {
+						console.log('importPlaylist: ' + JSON.stringify({ creator: jspf.playlist.creator, identifier: jspf.playlist.identifier, tracks: jspf.playlist.track.length }));
+						Object.defineProperty(jspf.playlist, 'description', { // Remap description to annotation
+							set: function (x) { this.annotation = x; },
+							get: function () { return this.annotation; }
+						});
+						return jspf;
+					}
+				} else { console.log('addPlaylist: error parsing server data'); }
 			}
 			console.log('importPlaylist: unknown error');
 			return null;
@@ -813,11 +825,9 @@ ListenBrainz.sendFeedback = async function sendFeedback(handleList, feedback = '
 			body: JSON.stringify({ 'recording_mbid': recording_mbid, 'score': score })
 		}).then(
 			(resolve) => {
-				if (resolve) {
-					const response = JSON.parse(resolve);
-					return response.status === 'ok';
-				}
-				return false;
+				return resolve
+					? (_jsonParse(resolve) || { status: 'fail' }).status === 'ok'
+					: false;
 			},
 			(reject) => {
 				if (bRetry) { console.log('ListenBrainz send feedback: Retrying request for ' + recording_mbid + ' to server on ' + retryMs + ' ms...'); }
@@ -886,19 +896,21 @@ ListenBrainz.getFeedback = async function getFeedback(handleList, user, token, b
 	).then(
 		(resolve) => {
 			if (resolve) {
-				const response = JSON.parse(resolve);
-				if (Object.hasOwn(response, 'feedback')) {
-					// Add null data to holes, so response respects input length
-					const feedback = mbid.map((m) => {
-						return { ...noData, recording_mbid: m || null };
-					});
-					// And insert data, since it doesn't respect original sorting
-					response.feedback.forEach((responseData) => {
-						const idx = feedback.findIndex((data) => data.recording_mbid === responseData.recording_mbid);
-						if (idx !== -1) { feedback[idx] = responseData; }
-					});
-					return feedback;
-				}
+				const response = _jsonParse(resolve);
+				if (response) {
+					if (Object.hasOwn(response, 'feedback')) {
+						// Add null data to holes, so response respects input length
+						const feedback = mbid.map((m) => {
+							return { ...noData, recording_mbid: m || null };
+						});
+						// And insert data, since it doesn't respect original sorting
+						response.feedback.forEach((responseData) => {
+							const idx = feedback.findIndex((data) => data.recording_mbid === responseData.recording_mbid);
+							if (idx !== -1) { feedback[idx] = responseData; }
+						});
+						return feedback;
+					}
+				} else { console.log('getFeedback: error parsing server data'); }
 				return [];
 			}
 			return [];
@@ -948,10 +960,12 @@ ListenBrainz.getUserFeedback = function getUserFeedback(user, params = {/*score,
 		}).then(
 			(resolve) => {
 				if (resolve) {
-					const response = JSON.parse(resolve);
-					if (Object.hasOwn(response, 'feedback')) {
-						return response.feedback;
-					}
+					const response = _jsonParse(resolve);
+					if (response) {
+						if (Object.hasOwn(response, 'feedback')) {
+							return response.feedback;
+						}
+					} else { console.log('getUserFeedback: error parsing server data'); }
 					return [];
 				}
 				return [];
@@ -1015,9 +1029,10 @@ ListenBrainz.lookupTracks = function lookupTracks(handleList, token, bAlbumArtis
 	}).then(
 		(resolve) => {
 			if (resolve) { // Ensure it matches the ID
-				const response = JSON.parse(resolve);
-				console.log('lookupTracks: found ' + response.length + '/' + count + ' items');
-				return response; // Response may contain fewer items than original list
+				const response = _jsonParse(resolve);
+				if (response) { console.log('lookupTracks: found ' + response.length + '/' + count + ' items'); }
+				else { console.log('lookupTracks: error retrieving server data'); }
+				return response || []; // Response may contain fewer items than original list
 			}
 			return [];
 		},
@@ -1205,9 +1220,10 @@ ListenBrainz.lookupTracksByMBIDs = function lookupTracksByMBIDs(MBIDs, token) {
 	}).then(
 		(resolve) => {
 			if (resolve) { // Ensure it matches the ID
-				const response = JSON.parse(resolve);
-				console.log('lookupTracksByMBIDs: found ' + response.length + '/' + count + ' items');
-				return response; // Response should contain same items than original list
+				const response = _jsonParse(resolve);
+				if (response) { console.log('lookupTracksByMBIDs: found ' + response.length + '/' + count + ' items'); }
+				else { console.log('lookupTracksByMBIDs: error retrieving server data'); }
+				return response || []; // Response should contain same items than original list
 			}
 			return [];
 		},
@@ -1288,7 +1304,7 @@ ListenBrainz.getEntitiesByTag = function getEntitiesByTag(tagsArr, token, type =
 	}).then(
 		(resolve) => {
 			if (resolve) {
-				const response = JSON.parse(resolve);
+				const response = _jsonParse(resolve);
 				if (response) {
 					if (type) {
 						if (Object.hasOwn(response, type)) {
@@ -1299,7 +1315,7 @@ ListenBrainz.getEntitiesByTag = function getEntitiesByTag(tagsArr, token, type =
 					} else {
 						return response; // [{recording_mbid}, ...]
 					}
-				}
+				} else { console.log('getEntitiesByTag: error retrieving server data'); }
 			}
 			return [];
 		},
@@ -1350,10 +1366,11 @@ ListenBrainz.getTopRecordings = function getTopRecordings(user = 'sitewide', par
 	}).then(
 		(resolve) => {
 			if (resolve) {
-				const response = JSON.parse(resolve);
-				if (response && Object.hasOwn(response, 'payload') && Object.hasOwn(response.payload, 'recordings')) {
-					return response.payload.recordings; /* {artist_mbids: [], artist_name, caa_id, caa_release_mbid, listen_count, recording_mbid, release_mbid, release_name, track_name} */ // NOSONAR
-				}
+				const response = _jsonParse(resolve);
+				if (response) {
+					/* {artist_mbids: [], artist_name, caa_id, caa_release_mbid, listen_count, recording_mbid, release_mbid, release_name, track_name} */ // NOSONAR
+					if (Object.hasOwn(response, 'payload') && Object.hasOwn(response.payload, 'recordings')) { return response.payload.recordings; }
+				} else { console.log('getTopRecordings: error retrieving server data'); }
 				return [];
 			}
 			return [];
@@ -1385,10 +1402,10 @@ ListenBrainz.getRecommendedRecordings = function getRecommendedRecordings(user, 
 	}).then(
 		(resolve) => {
 			if (resolve) {
-				const response = JSON.parse(resolve);
-				if (response && Object.hasOwn(response, 'payload') && Object.hasOwn(response.payload, 'mbids')) {
-					return response.payload.mbids;
-				}
+				const response = _jsonParse(resolve);
+				if (response) {
+					if (Object.hasOwn(response, 'payload') && Object.hasOwn(response.payload, 'mbids')) { return response.payload.mbids; }
+				} else { console.log('getRecommendedRecordings: error parsing server data'); }
 				return [];
 			}
 			return [];
@@ -1436,10 +1453,10 @@ ListenBrainz.retrieveUserRecommendedPlaylistsNames = function retrieveUserRecomm
 		}).then(
 			(resolve) => {
 				if (resolve) {
-					const response = JSON.parse(resolve);
-					if (Object.hasOwn(response, 'playlists')) {
-						return response.playlists;
-					}
+					const response = _jsonParse(resolve);
+					if (response) {
+						if (Object.hasOwn(response, 'playlists')) { return response.playlists; }
+					} else { console.log('retrieveUserRecommendedPlaylistsNames: error parsing server data'); }
 					return [];
 				}
 				return [];
@@ -1478,7 +1495,7 @@ ListenBrainz.getPopularRecordingsByArtist = function getPopularRecordingsByArtis
 				console.log('getPopularRecordingsByArtist: rejected ' + JSON.stringify(response.reason));
 				return null;
 			}
-			return JSON.parse(response.value).slice(0, count);
+			return (_jsonParse(response.value) || []).slice(0, count);
 		}).filter(Boolean).flat(Infinity);
 	}).then((response) => {
 		console.log('getPopularRecordingsByArtist: found ' + response.length + ' items');
@@ -1522,7 +1539,7 @@ ListenBrainz.retrieveSimilarArtists = function retrieveSimilarArtists(artistMbid
 	}).then(
 		(resolve) => {
 			if (resolve) {
-				const response = JSON.parse(resolve) || [];
+				const response = _jsonParse(resolve);
 				if (response) {
 					const count = response.length;
 					if (count < 5 && bRetry && (algorithm !== fallback || algorithm !== this.algorithm.retrieveSimilarArtists[fallback])) {
@@ -1532,7 +1549,7 @@ ListenBrainz.retrieveSimilarArtists = function retrieveSimilarArtists(artistMbid
 						console.log('retrieveSimilarArtists: found ' + count + ' items');
 						return response; // [{artist_mbid, comment, gender, name, reference_mbid, score, type}, ...]
 					}
-				}
+				} else { console.log('retrieveSimilarArtists: error parsing server data'); }
 			}
 			return [];
 		},
@@ -1569,13 +1586,15 @@ ListenBrainz.retrieveSimilarRecordings = function retrieveSimilarRecordings(reco
 	}).then(
 		(resolve) => {
 			if (resolve) {
-				const response = JSON.parse(resolve) || [];
-				if (response.length) {
-					console.log('retrieveSimilarRecordings: found ' + response.length + ' items');
-					return response; // [{recording_mbid, recording_name, artist_credit_name, [artist_credit_mbids], caa_id, caa_release_mbid, canonical_recording_mbid, score, reference_mbid}, ...]
-				} else {
-					console.log('retrieveSimilarRecordings: No similar recordings found');
-				}
+				const response = _jsonParse(resolve);
+				if (response) {
+					if (response.length) {
+						console.log('retrieveSimilarRecordings: found ' + response.length + ' items');
+						return response; // [{recording_mbid, recording_name, artist_credit_name, [artist_credit_mbids], caa_id, caa_release_mbid, canonical_recording_mbid, score, reference_mbid}, ...]
+					} else {
+						console.log('retrieveSimilarRecordings: No similar recordings found');
+					}
+				} else { console.log('retrieveSimilarRecordings: error parsing server data'); }
 			}
 			return [];
 		},
@@ -1608,13 +1627,15 @@ ListenBrainz.retrieveSimilarUsers = function retrieveSimilarUsers(user, token, i
 			bypassCache: true
 		}).then(
 			(resolve) => {
-				const response = JSON.parse(resolve);
-				if (response && Object.hasOwn(response, 'payload')) {
-					console.log('retrieveSimilarUsers: ' + user + ' -> ' + response.payload.length + ' similar users');
-					this.cache.similarUsers.set(user, response.payload);
-					return response.payload.filter((user) => user.similarity >= iThreshold); // [{user_name, similarity}]
+				const response = _jsonParse(resolve);
+				if (response) {
+					if (Object.hasOwn(response, 'payload')) {
+						console.log('retrieveSimilarUsers: ' + user + ' -> ' + response.payload.length + ' similar users');
+						this.cache.similarUsers.set(user, response.payload);
+						return response.payload.filter((user) => user.similarity >= iThreshold); // [{user_name, similarity}]
 
-				}
+					}
+				} else { console.log('retrieveSimilarUsers: error parsing server data'); }
 				return [];
 			},
 			(reject) => {
@@ -1752,17 +1773,19 @@ ListenBrainz.retrieveUserPlaylistsNames = function retrieveUserPlaylistsNames(us
 			bypassCache: true
 		}).then(
 			(resolve) => {
-				const response = JSON.parse(resolve);
-				if (Object.hasOwn(response, 'playlists')) {
-					return response.playlists.map((pls) => {
-						pls.date = new Date(pls.date);
-						if (!Object.hasOwn(pls, 'extension')) { pls.extension = { [this.jspfExt]: {} }; }
-						else if (!Object.hasOwn(pls.extension, this.jspfExt)) { pls.extension[this.jspfExt] = {}; }
-						const ext = pls.extension[this.jspfExt];
-						if (ext.last_modified_at) { ext.last_modified_at = new Date(ext.last_modified_at); }
-						else { ext.last_modified_at = new Date(pls.date); }
-					});
-				}
+				const response = _jsonParse(resolve);
+				if (response) {
+					if (Object.hasOwn(response, 'playlists')) {
+						return response.playlists.map((pls) => {
+							pls.date = new Date(pls.date);
+							if (!Object.hasOwn(pls, 'extension')) { pls.extension = { [this.jspfExt]: {} }; }
+							else if (!Object.hasOwn(pls.extension, this.jspfExt)) { pls.extension[this.jspfExt] = {}; }
+							const ext = pls.extension[this.jspfExt];
+							if (ext.last_modified_at) { ext.last_modified_at = new Date(ext.last_modified_at); }
+							else { ext.last_modified_at = new Date(pls.date); }
+						});
+					}
+				} else { console.log('retrieveUserPlaylistsNames: error parsing server data'); }
 				return [];
 			},
 			(reject) => {
@@ -1863,7 +1886,7 @@ ListenBrainz.followUser = function followUser(userToFollow, token) {
 		(resolve) => {
 			console.log('followUser: ' + userToFollow + ' -> ' + resolve);
 			if (resolve) {
-				const bDone = JSON.parse(resolve).status === 'ok';
+				const bDone = (_jsonParse(resolve) || { status: 'fail' }).status === 'ok';
 				if (bDone && this.cache.user.has(token)) {
 					const user = this.cache.user.get(token);
 					const following = this.cache.following.get(user) || [];
@@ -1902,7 +1925,7 @@ ListenBrainz.unFollowUser = function unFollowUser(userToUnfollow, token) {
 		(resolve) => {
 			console.log('unFollowUser: ' + userToUnfollow + ' -> ' + resolve);
 			if (resolve) {
-				const bDone = JSON.parse(resolve).status === 'ok';
+				const bDone = (_jsonParse(resolve) || { status: 'fail' }).status === 'ok';
 				if (bDone && this.cache.user.has(token)) {
 					const user = this.cache.user.get(token);
 					const following = this.cache.following.get(user) || [];
@@ -1938,11 +1961,13 @@ ListenBrainz.retrieveFollowing = function retrieveFollowing(user, token) {
 		bypassCache: true
 	}).then(
 		(resolve) => {
-			const response = JSON.parse(resolve); // {user, following: []}
-			if (Object.hasOwn(response, 'user') && response.user === user && Object.hasOwn(response, 'following')) {
-				this.cache.following.set(user, response.following);
-				return response.following; // []
-			}
+			const response = _jsonParse(resolve); // {user, following: []}
+			if (response) {
+				if (Object.hasOwn(response, 'user') && response.user === user && Object.hasOwn(response, 'following')) {
+					this.cache.following.set(user, response.following);
+					return response.following; // []
+				}
+			} else { console.log('retrieveFollowing: error parsing server data'); }
 			return [];
 		},
 		(reject) => {
@@ -2012,12 +2037,14 @@ ListenBrainz.retrieveListens = async function retrieveListens(user, params = { m
 			bypassCache: true
 		}).then(
 			(resolve) => {
-				const response = JSON.parse(resolve);
-				if (Object.hasOwn(response, 'payload')) {
-					this.listensCache.set(user, response.payload.listens, params.max_ts, params.min_ts);
-					console.log('ListenBrainz: retrieved ' + response.payload.listens.length + ' listens.');
-					return response.payload.listens;
-				}
+				const response = _jsonParse(resolve);
+				if (response) {
+					if (Object.hasOwn(response, 'payload')) {
+						this.listensCache.set(user, response.payload.listens, params.max_ts, params.min_ts);
+						console.log('ListenBrainz: retrieved ' + response.payload.listens.length + ' listens.');
+						return response.payload.listens;
+					}
+				} else { console.log('retrieveListens: error parsing server data'); }
 				return [];
 			},
 			(reject) => {
@@ -2126,7 +2153,7 @@ ListenBrainz.exportPlaylistToService = function exportPlaylistToService(pls, ser
 		(resolve) => {
 			console.log('exportPlaylistToService: ' + JSON.stringify(pls) + ' to ' + service + ' -> ' + resolve);
 			if (resolve) {
-				return JSON.parse(resolve).status === 'ok';
+				return (_jsonParse(resolve) || { status: 'fail' }).status === 'ok';
 			}
 			return false;
 		},
@@ -2156,11 +2183,13 @@ ListenBrainz.getUserServices = function getUserServices(user, token) {
 		bypassCache: true
 	}).then(
 		(resolve) => {
-			const response = JSON.parse(resolve); // {"user_name": "hwnrwx", "services": ["spotify"]}
-			if (Object.hasOwn(response, 'user_name') && response.user_name === user && Object.hasOwn(response, 'services')) {
-				this.cache.services.set(user, response.services);
-				return response.services; // ['spotify']
-			}
+			const response = _jsonParse(resolve); // {"user_name": "hwnrwx", "services": ["spotify"]}
+			if (response) {
+				if (Object.hasOwn(response, 'user_name') && response.user_name === user && Object.hasOwn(response, 'services')) {
+					this.cache.services.set(user, response.services);
+					return response.services; // ['spotify']
+				}
+			} else { console.log('getUserServices: error parsing server data'); }
 			return [];
 		},
 		(reject) => {
