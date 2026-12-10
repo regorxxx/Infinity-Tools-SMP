@@ -1,4 +1,4 @@
-﻿Tracks considered too similar/different by the user  are handled with
+﻿Tracks considered too similar/different by the user are handled with
 special tags which identify these relations.
 
 Source:
