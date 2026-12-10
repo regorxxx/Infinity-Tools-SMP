@@ -1,5 +1,5 @@
 ﻿'use strict';
-//04/11/26
+//06/12/26
 
 /* exported addEventListener, removeEventListener, removeEventListeners, removeEventListenerSelf, moveEventListener, registerAllCallbacks, runDelayedEventListeners */
 
@@ -40,6 +40,7 @@ const callbacks = {
 	on_button_click: { listeners: [], bRegistered: false, bOnVisible: false }, // JSplitter
 	on_char: { listeners: [], bRegistered: false, bOnVisible: false },
 	on_colours_changed: { listeners: [], bRegistered: false, bOnVisible: false },
+	on_console_refresh: { listeners: [], bRegistered: false, bOnVisible: false },
 	on_cursor_follow_playback_changed: { listeners: [], bRegistered: false, bOnVisible: false },
 	on_download_file_done: { listeners: [], bRegistered: false, bOnVisible: false }, // JSplitter | SMP mod
 	on_drag_drop: { listeners: [], bRegistered: false, bOnVisible: false },

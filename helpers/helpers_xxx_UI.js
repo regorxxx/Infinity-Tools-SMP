@@ -1,5 +1,5 @@
 ﻿'use strict';
-//03/12/26
+//10/12/26
 
 /* exported colorBlind, colorbrewer, LEFT, RIGHT, CENTRE, DT_CENTER, SF_CENTRE, LM, TM, nextId, _tt, blendColors, lightenColor, darkenColor, tintColor, opaqueColor, invert, _gdiFont, removeIdFromStr, _textWidth, _textHeight, _textLines, _textLinesWrap, popup, applyAsMask, applyMask, getRed, getBlue, getGreen, getAlpha, applyEffectAsMask, applyEffect, applyEffectAsMaskEffect, createShapeMaskFrom */
 
@@ -652,17 +652,24 @@ function applyEffect(img, effectCallback, imgDest = d2d.CreateImage(img.Width, i
  * @function
  * @name createShapeMaskFrom
  * @param {D2DBitmap|GdiBitmap} img - Img source
+ * @param {number} col - ARGBA color
  * @returns {D2DBitmap|GdiBitmap} Mask
  */
-
-function createShapeMaskFrom(img) {
-	if (img && img.GetPixelData) {
-		const pxData = img.GetPixelData('bgra32');
-		const len = pxData.length;
-		for (let i = 3; i < len; i += 4) {
-			pxData[i - 3] = pxData[i - 2] = pxData[i - 1] = pxData[i] > 0 ? 0 : 255;
+function createShapeMaskFrom(img, col = RGB(0, 0, 0)) {
+	if (img) {
+		if (img.CreateShapeMask) { return img.CreateShapeMask(col); }
+		else if (img.GetPixelData) {
+			const pxData = img.GetPixelData('bgra32');
+			const len = pxData.length;
+			const [r, g, b, a] = toRGBA(col);
+			for (let i = 3; i < len; i += 4) {
+				pxData[i - 3] = pxData[i] > 0 ? b : 255;
+				pxData[i - 2] = pxData[i] > 0 ? g : 255;
+				pxData[i - 1] = pxData[i] > 0 ? r : 255;
+				pxData[i] = pxData[i] > 0 ? a : 0;
+			}
+			return gdi.CreateImageFromPixelData(pxData, img.Width, img.Height, 'bgra32');
 		}
-		return gdi.CreateImageFromPixelData(pxData, img.Width, img.Height, 'bgra32');
 	}
 	return null;
 }
