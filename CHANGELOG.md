@@ -19,6 +19,7 @@
 - Display TF button: more actions for [Library-Tree-SMP](https://github.com/regorxxx/Library-Tree-SMP).
 - Buttons: added 'Interactive Rating stars' preset on empty toolbars.
 - UI: active button color is now based by default in DUI/CUI colors and adjusted according to it. Previous installations will have a color already set, thus it will not change unless manually reset first.
+- Music Map: added 'Dark Pop' style to descriptors.
 - External integration: third party panels can now call Music Map buttons to search for similar tracks. Currently used by [Library-Tree-SMP](https://github.com/regorxxx/Library-Tree-SMP).
 	* 'Music Map: search by distance' -> { window: string[], id: string, sel: FbMetadbHandleList, recipe: string|object, theme: string|object, bCreatePlaylist: boolean }
 		- window is an array of Infinity-Tools-SMP panel names, only one button will process the call per panel.

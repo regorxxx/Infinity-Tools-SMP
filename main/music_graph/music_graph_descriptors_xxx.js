@@ -1,5 +1,5 @@
 ﻿'use strict';
-//02/11/26
+//09/12/26
 
 /*
 	These are the variables of the music graph: nodes (styles and genres), links, link weighting (aka distance) and rendering settings.
@@ -103,10 +103,10 @@ const music_graph_descriptors = {
 		['Rock & Roll_supergenre', ['Rockabilly Revival', 'Garage Rock', 'Surf Rock', 'Rock & Roll', 'Rockabilly', 'Skiffle']],
 		['Classic Rock_supergenre', ['Proto-Metal', 'Heartland Rock', 'Arena Rock', 'Southern Rock', 'Glam Rock', 'Proto-Prog', 'Crossover Prog', 'Symphonic Rock', 'Heavy Prog', 'Eclectic Prog', 'Flamenco Rock', 'Krautrock', 'Math Rock', 'Neo-Prog', 'Italian Prog. Rock', 'Japanese Prog. Rock', 'Avant-Prog', 'Hard Rock', 'Detroit Rock', 'Blues Rock', 'Boogie Rock', 'Acid Rock', 'Psychedelic Rock', 'Space Rock', 'Raga Rock', 'Anatolian Rock', 'Psychedelic Pop', 'Funk Rock', 'British Psychedelia', 'Renaissance Rock', 'Folk-Rock', 'Canterbury Scene', 'Chicano Rock', 'Latin Rock', 'Candombe Beat', 'Beat Music', 'Tulsa Sound']],
 		['Punk Rock_supergenre', ['Celtic Punk', 'Ska Punk', 'Skacore', 'Cowpunk', 'Punk Pop', 'Grunge Punk', 'Riot Grrrl', 'Anarcho-Punk', 'Psychobilly', 'Synth-Pop', 'New Wave', 'No Wave', 'Post-Punk', 'Punk Rock', 'Pub Rock', 'Aussie Rock', 'Proto-Punk']],
-		['Alternative_supergenre', ['Electrorock', 'Post-Rock', 'Post-Grunge', 'Britpop', 'Sadcore', 'Alt. Rock', 'Geek Rock', 'Celtic Rock', 'Punk Pop', 'Math Rock', 'Rap Rock', 'Funk Metal', 'Grunge', 'Grunge Rock', 'Psychedelic Grunge', 'Grunge Punk', 'Classic Grunge', 'Dream Pop', 'Shoegaze', 'Noise Rock', 'Proto-Stoner Rock']],
+		['Alternative_supergenre', ['Electrorock', 'Post-Rock', 'Post-Grunge', 'Britpop', 'Sadcore', 'Alt. Rock', 'Geek Rock', 'Celtic Rock', 'Punk Pop', 'Math Rock', 'Rap Rock', 'Funk Metal', 'Grunge', 'Grunge Rock', 'Psychedelic Grunge', 'Grunge Punk', 'Classic Grunge', 'Dream Pop', 'Dark Pop', 'Shoegaze', 'Noise Rock', 'Proto-Stoner Rock']],
 		['Hardcore Punk_supergenre', ['Metalcore', 'Post-Hardcore', 'Math Rock', 'Grindcore', 'Crossover Thrash', 'Hardcore Punk', 'Anarcho-Punk', 'Stoner Rock', 'Stoner Sludge', 'Proto-Stoner Rock']],
 		['Contemporary_supergenre', ['Indie', 'Freak Folk', 'Neo-Prog', 'Dance-Punk', 'Chillwave', 'Garage Punk', 'Garage Rock Revival', 'Post-Punk Revival', 'Emo Rock', 'Post-Britpop', 'Neo-Psychedelia', 'Contemporary Rock', '90s Rock', 'Garage Pop', 'Retro Rock', 'Afro-Rock']],
-		['Pop_supergenre', ['Hyperpop', 'Digicore', 'Glitchcore', 'Classical Crossover', 'Urban Breaks', 'Electropop', 'Ambient Rock', 'Indie', 'Freak Folk', 'Hypersoul', 'Chillwave', 'Sophisti-Pop', 'Electroclash', 'Post-Britpop', 'Emo Pop', 'K-Pop', 'J-Pop', 'Kayokyoku', 'Britpop', 'Dance-Rock', 'Italo Disco', 'Dance Pop', 'Dream Pop', 'Shoegaze', 'Disco Pop', 'Eurodisco', 'Europop', 'Synth-Pop', '80s Rock', 'Soft Rock', 'Power Pop', 'Chanson', 'Sunshine Pop', 'Psychedelic Pop', 'Pop Rock', 'Jazz-Pop', 'Baroque Pop', 'Songwriter', 'Country Pop', 'Brill Building Sound', 'Skiffle', 'Close Harmony']],
+		['Pop_supergenre', ['Hyperpop', 'Digicore', 'Glitchcore', 'Classical Crossover', 'Urban Breaks', 'Electropop', 'Ambient Rock', 'Indie', 'Freak Folk', 'Hypersoul', 'Chillwave', 'Sophisti-Pop', 'Electroclash', 'Post-Britpop', 'Emo Pop', 'K-Pop', 'J-Pop', 'Kayokyoku', 'Britpop', 'Dance-Rock', 'Italo Disco', 'Dance Pop', 'Dream Pop', 'Dark Pop', 'Shoegaze', 'Disco Pop', 'Eurodisco', 'Europop', 'Synth-Pop', '80s Rock', 'Soft Rock', 'Power Pop', 'Chanson', 'Sunshine Pop', 'Psychedelic Pop', 'Pop Rock', 'Jazz-Pop', 'Baroque Pop', 'Songwriter', 'Country Pop', 'Brill Building Sound', 'Skiffle', 'Close Harmony']],
 		['Modern Folk_supergenre', ['Folk-Rock', 'Folk Pop', 'Folk Baroque', 'Folk Metal', 'Psychedelic Folk', 'Contemporary Folk', 'Folk-Jazz', 'Folktronica', 'Progressive Folk', 'Folk Punk', 'Hang Music', 'Ambient Folk']],
 		['European Pre-Modern Folk_supergenre', ['Medieval', 'Renaissance']],
 		['South American Folk_supergenre', ['Afro-Cuban', 'Bachata', 'Son', 'Argentinian Folk', 'Venezuelan Folk', 'Rumba', 'Batucada', 'Candombe', 'Cumbia', 'Chilean Folk', 'Colombian Folk', 'Cantautor', 'Forró', 'Jota', 'Corrido', 'Mexican Folk', 'Peruvian Folk', 'Andean', 'Bolero', 'Mariachi', 'Ranchera', 'Tango', 'Samba', 'Nueva Gaita', 'Mambo', 'Afro-Latin Ritual-Tribal', 'Pre-Columbian Ritual-Tribal']],
@@ -145,7 +145,7 @@ const music_graph_descriptors = {
 	// For ex. instead of adding sub-styles to other places, we can add them here
 	style_cluster: [
 		['Synth & Wave XL', ['Minimal Wave', 'Minimal Industrial', 'Darkwave', 'Coldwave', 'Electroclash', 'Synth-Pop', 'Futurepop', 'Synthwave', 'Vaporwave', 'Synth', 'Darksynth']],
-		['Gothic XL', ['Darkwave', 'Coldwave', 'Darksynth', 'Gothic Rock', 'Post-Punk']],
+		['Gothic XL', ['Darkwave', 'Coldwave', 'Darksynth', 'Gothic Rock', 'Post-Punk', 'Dark Pop']],
 		['Lounge XL', ['Lounge', 'Exotica', 'Latin-Jazz', 'Bossa Nova', 'Samba']],
 		['Easy Listening', ['Lounge', 'Muzak', 'Bossa Nova']],
 		['Progressive Rock XL', ['Proto-Prog', 'Crossover Prog', 'Symphonic Rock', 'Heavy Prog', 'Eclectic Prog', 'Krautrock', 'Math Rock', 'Neo-Prog', 'Italian Prog. Rock', 'Japanese Prog. Rock', 'Space Rock', 'Avant-Prog', 'Canterbury Scene', 'Flamenco Rock', 'Nuevo Flamenco']],
@@ -178,7 +178,7 @@ const music_graph_descriptors = {
 		['Latin Urban Music & Rap XL', ['Trap', 'Reggaeton', 'Neoperreo', 'Corrido Tumbado', 'Dancehall', 'Dembow']],
 		['Alt. Rap XL', ['British Hip-Hop', 'Progressive Rap', 'Jazz-Rap', 'Alt. Rap', 'Underground Rap', 'Psychedelic Rap', 'Symphonic Rap']],
 		['Downtempo Rap XL', ['Jazz-Rap', 'Trip Hop', 'Cloud Rap']],
-		['Sad Emo XL', ['Emo Rap', 'Emo Pop', 'Emo Rock', 'Sadcore', 'Shoegaze']],
+		['Sad Emo XL', ['Dark Pop', 'Emo Rap', 'Emo Pop', 'Emo Rock', 'Sadcore', 'Shoegaze']],
 		['Funk', ['Classic Funk', 'P-Funk', 'Deep Funk', 'Electrofunk', 'Funk Rock', 'Contemporary Funk', 'Funk Blues', 'Deep Funk Revival', 'Psychedelic Funk']],
 		['Soul', ['Philadelphia Soul', 'Motown Sound', 'Southern Soul', 'Psychedelic Soul']],
 		['Deep Soul XL', ['Smooth Soul', 'Soul Blues', 'Southern Soul']],
@@ -383,7 +383,8 @@ const music_graph_descriptors = {
 		['Hyperpop', ['Bubblegum Bass', 'Electropop', 'Digicore', 'Glitchcore']],
 		['Acid Techno', ['Acid House']],
 		['Tribal House', ['Deep House', 'Progressive House']],
-		['Uptempo Hardcore', ['Hardcore Techno', 'Speedcore', 'Gabber']]
+		['Uptempo Hardcore', ['Hardcore Techno', 'Speedcore', 'Gabber']],
+		['Dark Pop', ['Sadcore', 'Darkwave', 'Gothic Rock']]
 	],
 	// Secondary influence. For example one style being slightly influenced by another.
 	style_secondary_origin: [
@@ -436,7 +437,8 @@ const music_graph_descriptors = {
 		['Acid Techno', ['Freetekno', 'Hardcore Techno', 'Hardcore Rave']],
 		['Tribal House', ['Minimal Techno']],
 		['Psychedelic Techno', ['Psytrance']],
-		['Uptempo Hardcore', ['Frenchcore']]
+		['Uptempo Hardcore', ['Frenchcore']],
+		['Dark Pop', ['Trip Hop']]
 	],
 	// Anti-influences. Styles so different that are considered to be heavily distanced, even if the belong to the same genre parent.
 	// For ex. 'Americana' and 'British Folk-Rock' are both 'Folk' styles, but they are considered to be farther away than other 'Folk' styles.
@@ -459,6 +461,7 @@ const music_graph_descriptors = {
 		['Death Metal', ['Contemporary Christian Music', 'Christian Rock', 'Pop_supergenre']],
 		['Thrash Metal', ['Glam Metal', 'Hair Metal', 'Pop Metal', 'Kawaii Metal']],
 		['Sadcore', ['Dream Pop', 'Traditional Pop', 'Mainstream Pop', 'Vocal Pop', 'Britpop', 'Beat Music', 'Glam Rock']],
+		['Dark Pop', ['Dream Pop', 'Britpop', 'Beat Music']],
 		['Nature Music', ['Ambient Industrial', 'Loungetronica', 'Easy Listening', 'Lounge XL', 'Ambient Dance']],
 		['Tulsa Sound', ['Heavy Prog', 'Stoner Rock', 'Progressive Rock XL', 'Pagan Folk']],
 		['Progressive Rock XL', ['Metal_supergenre', 'Grunge', 'Americana', 'Detroit Blues', 'Garage Rock Revival', 'Southern Rock', 'Heartland Rock']],
@@ -631,7 +634,9 @@ const music_graph_descriptors = {
 		['Muiñeira', ['Muñeira']],
 		['Jota', ['Xota']],
 		['Hardtechno', ['Hard Techno']],
-		['Punk Pop', ['Pop Punk']]
+		['Punk Pop', ['Pop Punk']],
+		['Darkwave', ['Dark Wave']],
+		['Dark Pop', ['Goth Pop', 'Dark Electropop']]
 	],
 	// Arbitrary classification of style clusters into folksonomy groups
 	style_cluster_groups: [
