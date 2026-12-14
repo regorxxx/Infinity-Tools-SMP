@@ -1439,24 +1439,35 @@ function createConfigMenu(parent) {
 			{
 				const flags = plman.ActivePlaylist !== -1 && plman.GetPlaylistSelectedItems(plman.ActivePlaylist).Count > 1 ? MF_STRING : MF_GRAYED;
 				menu.newEntry({
-					menuName: subMenu, entryText: 'Relate selected tracks (by MBID/Title)', func: () => {
-						addTracksRelation({ mode: 'related', tagsKeys: { related: tags.related.tf } });
+					menuName: subMenu, entryText: 'Relate selected tracks (by Title)', func: () => {
+						addTracksRelation({ mode: 'related', tagsKeys: { related: tags.related.tf }, idTags: ['MUSICBRAINZ_TRACKID', 'TITLE'] });
 					}, flags
 				});
 				menu.newEntry({
-					menuName: subMenu, entryText: 'Unrelate selected tracks (by MBID/Title)', func: () => {
-						addTracksRelation({ mode: 'unrelated', tagsKeys: { unrelated: tags.unrelated.tf } });
+					menuName: subMenu, entryText: 'Unrelate selected tracks (by Title)', func: () => {
+						addTracksRelation({ mode: 'unrelated', tagsKeys: { unrelated: tags.unrelated.tf, idTags: ['MUSICBRAINZ_TRACKID', 'TITLE'] } });
 					}, flags
 				});
 				menu.newSeparator(subMenu);
 				menu.newEntry({
 					menuName: subMenu, entryText: 'Relate selected tracks (by Artist)', func: () => {
-						addTracksRelation({ mode: 'related', tagsKeys: { related: tags.related.tf }, idTags: ['ALBUM ARTIST'] });
+						addTracksRelation({ mode: 'related', tagsKeys: { related: tags.related.tf }, idTags: ['MUSICBRAINZ_ALBUMARTISTID', 'ALBUM ARTIST'] });
 					}, flags
 				});
 				menu.newEntry({
 					menuName: subMenu, entryText: 'Unrelate selected tracks (by Artist)', func: () => {
-						addTracksRelation({ mode: 'unrelated', tagsKeys: { unrelated: tags.unrelated.tf }, idTags: ['ALBUM ARTIST'] });
+						addTracksRelation({ mode: 'unrelated', tagsKeys: { unrelated: tags.unrelated.tf }, idTags: ['MUSICBRAINZ_ALBUMARTISTID', 'ALBUM ARTIST'] });
+					}, flags
+				});
+				menu.newSeparator(subMenu);
+				menu.newEntry({
+					menuName: subMenu, entryText: 'Relate selected tracks (by Album)', func: () => {
+						addTracksRelation({ mode: 'related', tagsKeys: { related: tags.related.tf }, idTags: ['MUSICBRAINZ_RELEASEGROUPID', 'ALBUM'] });
+					}, flags
+				});
+				menu.newEntry({
+					menuName: subMenu, entryText: 'Unrelate selected tracks (by Album)', func: () => {
+						addTracksRelation({ mode: 'unrelated', tagsKeys: { unrelated: tags.unrelated.tf }, idTags: ['MUSICBRAINZ_RELEASEGROUPID', 'ALBUM'] });
 					}, flags
 				});
 			}

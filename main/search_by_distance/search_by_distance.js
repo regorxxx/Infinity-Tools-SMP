@@ -1,5 +1,5 @@
 ﻿'use strict';
-//05/11/26
+//09/12/26
 var version = '8.0.0'; // NOSONAR [shared on files]
 
 /* exported  searchByDistance, checkScoringDistribution, checkMinGraphDistance */
@@ -47,8 +47,8 @@ include('ngraph_helpers_xxx.js');
 var bLoadTags = true; // NOSONAR [shared on files]
 include('..\\..\\helpers\\helpers_xxx.js');
 /* global isFoobarV2:readable, checkCompatible:readable, globTags:readable, folders:readable, globQuery:readable, iDelayLibrary:readable */
-/* global debounce:readable, doOnce:readable, clone:readable , memoize:readable */
-/* global _isFile:readable, _deleteFile:readable, utf8:readable, _open:readable, _save:readable, _jsonParseFileCheck:readable, WshShell:readable, popup:readable, findRecursiveFile:readable, _copyFile:readable, _foldPath:readable */
+/* global debounce:readable, doOnce:readable, clone:readable , memoize:readable, isUUID:readable */
+/* global _isFile:readable, _deleteFile:readable, utf8:readable, _open:readable, _save:readable, _jsonParseFileCheck:readable, WshShell:readable, popup:readable, findRecursiveFile:readable, _copyFile:readable, _foldPath:readable ,*/
 /* global memoryPrint:readable */
 if (!utils.CRC32) { include('..\\..\\helpers\\helpers_xxx_checksum.js'); }
 include('..\\..\\helpers\\helpers_xxx_prototypes.js');
@@ -752,7 +752,7 @@ testBaseTags(JSON.parse(SearchByDistance_properties.tags[3]));
  *
  * --->Weights
  *
- * @param {Object.<string, {weight:number, tf:string[], scoringDistribution:'LINEAR'|'LOGARITHMIC'|'LOGISTIC'|'NORMAL', baseScore:number, type:string[], range:number, combs:number}>} o.tags - [=o.properties.tags[1]|true] Tag weights, must follow sbd.schema and sbd.tagTypeSchema
+ * @param {Object.<string, {weight:number, tf:string[], scoringDistribution:'LINEAR'|'LOGARITHMIC'|'LOGISTIC'|'NORMAL', baseScore:number, type:('virtual'|'keyMix'|'graph'|'single'|'multiple'|'string'|'number'|'percentRange'|'absRange'|'combinations')[], range:number, combs:number}>} o.tags - [=o.properties.tags[1]|true] Tag weights, must follow sbd.schema and sbd.tagTypeSchema
  * @param {boolean?} o.bNegativeWeighting - [=o.properties.bNegativeWeighting[1]|true] Assigns negative score for num. tags when they fall outside range
  * @param {boolean?} o.bFilterWithGraph - [=o.properties.bFilterWithGraph[1]|false] Filter graph search with valid values (slow)
  *
@@ -1098,6 +1098,7 @@ async function searchByDistance({
 	// May be more than one tag so we use split(). Use filter() to remove '' values. For ex:
 	// styleTag: 'tagName,, ,tagName2' => ['tagName','Tagname2']
 	// We check if weights are zero first
+	/** @type {{[tagName: string]: {weight: number, tf: string[], baseScore: number, scoringDistribution: 'LINEAR'|'LOGARITHMIC'|'LOGISTIC'|'NORMAL', type: ('virtual'|'keyMix'|'graph'|'single'|'multiple'|'string'|'number'|'percentRange'|'absRange'|'combinations')[], range: number, combs: number, reference: any[]|string|number|null, referenceSet: Set, referenceNumber: number }}} */
 	const calcTags = { genreStyle: { ...sbd.tagSchema, type: ['virtual'] } };
 	for (let key in tags) {
 		const tag = tags[key];
@@ -1538,11 +1539,16 @@ async function searchByDistance({
 			}
 			tag.weight = 0;
 		}
-		if (key === 'related' && tag.weight !== 0) {
-			preQueryLength = query.length;
+		if (key === 'related' && tag.referenceNumber && tag.weight !== 0) {
+			const keys = [...tag.referenceSet];
 			query[preQueryLength] = queryJoin(
-				queryCombinations([...tag.referenceSet], ['MUSICBRAINZ_TRACKID', 'ARTIST', 'TITLE'], 'OR')
-				, 'OR'
+				queryCombinations(
+					keys,
+					keys.every((k) => isUUID(k))
+						? ['MUSICBRAINZ_TRACKID', 'MUSICBRAINZ_ALBUMARTISTID', 'MUSICBRAINZ_RELEASEGROUPID']
+						: ['MUSICBRAINZ_TRACKID', 'MUSICBRAINZ_ALBUMARTISTID', 'MUSICBRAINZ_RELEASEGROUPID', 'ARTIST', 'ALBUM', 'TITLE'],
+					'OR'
+				), 'OR'
 			);
 		}
 	});
@@ -1886,7 +1892,7 @@ async function searchByDistance({
 		if (calcTags.artistRegion.tf.length) { tagsArr.push(calcTags.artistRegion.tf); }
 	}
 	if (['related', 'unrelated'].some((key) => calcTags[key].weight !== 0)) {
-		tagsArr.push(['MUSICBRAINZ_TRACKID']);
+		tagsArr.push(['MUSICBRAINZ_TRACKID', 'MUSICBRAINZ_ALBUMARTISTID', 'MUSICBRAINZ_RELEASEGROUPID']);
 	}
 	tagsArr = tagsArr.map((arr) => arr.map((tag) => (!tag.includes('$') && tag !== 'skip' ? _t(tag) : tag)).join(', '));
 	if (bSearchDebug) { console.log('Tags to retrieve:', tagsArr); }
