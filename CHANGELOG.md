@@ -39,6 +39,7 @@
 - Fingerprint tools: greatly improved database structure to reduce file size and memory usage.
 - ListenBrainz tools: button tooltip now shows the user associated to token.
 - Buttons: minor changes to some preset names to better reflect buttons used.
+- Buttons: new button "Utils\Checksum" which is meant to greatly help with backup and integrity checks. Tool scans current selection and checks for checksum file for every parent directory (this is usually a folder per album) or creates a new one for every dir. Binary paths and arguments are customizable, by default it uses fsum (already bundled). Results are sent to console and/or popups. The main advantage of this tool over batch files and other scripts is path de-duplication, you can easily select 200 tracks and run it while ensuring the actual code only process every parent path once; while it works across libraries scattered at multiple disks, etc.
 - UI: some menus now have default actions set (bold text), if JS-Host allows it. This is only a minor display detail without any associated functionality.
 - UI: after changing buttons text color, a popup will ask to adjust active button color based on it.
 - UI: improved default behavior regarding hover effects if hover color is disabled. See [here](https://hydrogenaudio.org/index.php/topic,128978.msg1087726.html#msg1087726).

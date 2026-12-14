@@ -1,5 +1,5 @@
 ﻿'use strict';
-//07/10/26
+//05/12/26
 
 /* global barProperties:readable */
 include('..\\helpers\\helpers_xxx.js');
@@ -41,7 +41,7 @@ var newButtonsProperties = { // NOSONAR[global]
 	checkFile: ['Checksum file name', '%1.sfv', { func: isString }],
 	checkHeader: ['Checksum header (json string)', '', { func: isStringWeak }],
 	bDelComments: ['Delete comments', false, { func: isBoolean }],
-	bOverwrite: ['Overwrite existing checksum', true, { func: isBoolean }],
+	bAdvOverwrite: ['Show adv. overwriting options', true, { func: isBoolean }],
 	bReportOnCalc: ['Show report on calculation', false, { func: isBoolean }],
 	bTooltipCheck: ['Tooltip shows checksums found', false, { func: isBoolean }],
 	checkOnSelLimit: ['Icon/tooltip limit to ≤n dirs', 2000, { func: isIntInf, range: [[0, Infinity]] }],
@@ -76,19 +76,61 @@ addButton({
 				// Menu
 				const properties = this.buttonsProperties;
 				const menu = new _menu();
-				menu.newEntry({
-					entryText: 'Create checksum per dir', func: () => {
-						checksumUtils.create({
-							binPath: properties.binPath[1],
-							fileMask: properties.checkFile[1], args: properties.binCalcArgs[1],
-							bOverwrite: properties.bOverwrite[1], bDelComments: properties.bDelComments[1], bShowPopup: properties.bReportOnCalc[1],
-							header: properties.checkHeader[1],
-							parent: this
-						}).then(() => {
-							if (properties.bCheckOnSel[1]) { this.changeActiveOnSelection(); }
-						});
-					}, flags: checksumUtils.isRunning() ? MF_GRAYED : MF_STRING, bDefault: true
-				});
+				if (properties.bAdvOverwrite[1]) {
+					menu.newEntry({
+						entryText: 'Create checksum per dir (overwrite failing)', func: () => {
+							checksumUtils.create({
+								binPath: properties.binPath[1],
+								fileMask: properties.checkFile[1], args: properties.binCalcArgs[1], checkArgs: properties.binCheckArgs[1],
+								bOverwrite: true, bOverwriteFailing: true, bDelComments: properties.bDelComments[1], bShowPopup: properties.bReportOnCalc[1],
+								header: properties.checkHeader[1],
+								parent: this
+							}).then(() => {
+								if (properties.bCheckOnSel[1]) { this.changeActiveOnSelection(); }
+							});
+						}, flags: checksumUtils.isRunning() ? MF_GRAYED : MF_STRING, bDefault: true
+					});
+					menu.newEntry({
+						entryText: 'Create checksum per dir (overwrite all)', func: () => {
+							checksumUtils.create({
+								binPath: properties.binPath[1],
+								fileMask: properties.checkFile[1], args: properties.binCalcArgs[1],
+								bOverwrite: true, bOverwriteFailing: false, bDelComments: properties.bDelComments[1], bShowPopup: properties.bReportOnCalc[1],
+								header: properties.checkHeader[1],
+								parent: this
+							}).then(() => {
+								if (properties.bCheckOnSel[1]) { this.changeActiveOnSelection(); }
+							});
+						}, flags: checksumUtils.isRunning() ? MF_GRAYED : MF_STRING
+					});
+					menu.newEntry({
+						entryText: 'Create checksum per dir (if missing)', func: () => {
+							checksumUtils.create({
+								binPath: properties.binPath[1],
+								fileMask: properties.checkFile[1], args: properties.binCalcArgs[1],
+								bOverwrite: false, bDelComments: properties.bDelComments[1], bShowPopup: properties.bReportOnCalc[1],
+								header: properties.checkHeader[1],
+								parent: this
+							}).then(() => {
+								if (properties.bCheckOnSel[1]) { this.changeActiveOnSelection(); }
+							});
+						}, flags: checksumUtils.isRunning() ? MF_GRAYED : MF_STRING
+					});
+				} else {
+					menu.newEntry({
+						entryText: 'Create checksum per dir', func: () => {
+							checksumUtils.create({
+								binPath: properties.binPath[1],
+								fileMask: properties.checkFile[1], args: properties.binCalcArgs[1],
+								bOverwrite: true, bOverwriteFailing: false, bDelComments: properties.bDelComments[1], bShowPopup: properties.bReportOnCalc[1],
+								header: properties.checkHeader[1],
+								parent: this
+							}).then(() => {
+								if (properties.bCheckOnSel[1]) { this.changeActiveOnSelection(); }
+							});
+						}, flags: checksumUtils.isRunning() ? MF_GRAYED : MF_STRING
+					});
+				}
 				menu.newSeparator();
 				menu.newEntry({
 					entryText: 'Verify checksum per dir', func: () => {
@@ -135,7 +177,7 @@ addButton({
 			// Entries
 			if (bCtrl || bInfo) {
 				info += '\n-----------------------------------------------------';
-				info += '\n(Ctrl + L. Click to Save && Backup on demand)';
+				info += '\n(Shift + L. Click to open config menu)';
 			}
 			return info;
 		},

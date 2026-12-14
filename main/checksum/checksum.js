@@ -1,5 +1,5 @@
 ﻿'use strict';
-//25/09/26
+//05/12/26
 
 /* exported checksumUtils */
 
@@ -31,12 +31,12 @@ const checksumUtils = {
 			? Array.from(new Set(fb.TitleFormat('$directory_path(%PATH%)').EvalWithMetadbs(handleList)))
 			: fb.TitleFormat('$directory_path(%PATH%)').EvalWithMetadbs(handleList);
 	},
-	getChecksumPath: function getChecksumPath(handlePath, fileMask) {
-		const idx = handlePath.lastIndexOf('\\');
-		const parentName = idx === -1 ? '_' : handlePath.slice(idx + 1);
+	getChecksumPath: function getChecksumPath(path, fileMask) {
+		const idx = path.lastIndexOf('\\');
+		const parentName = idx === -1 ? '_' : path.slice(idx + 1);
 		const fileName = fileMask.replaceAll('%1', parentName);
-		const filePath = handlePath + '\\' + fileName;
-		return { parentName, fileName, filePath };
+		const filePath = path + '\\' + fileName;
+		return { parentName, path, fileName, filePath };
 	},
 	findChecksum: function hasChecksum(handlePath, fileMask) {
 		return Array.isArray(handlePath)
@@ -87,7 +87,7 @@ const checksumUtils = {
 		report += '\t\t\t' + results.filter((r) => r.errors).length + ' errors';
 		console.log(report);
 		if (bShowPopup) {
-			report += '\n\n' + results.map((r) => r.path + '\\' + r.file + ' - ' + (r.errors ? r.errors + ' errors' : 'passed')).join('\n');
+			report += '\n\n' + results.map((r) => r.path + '\\' + r.fileName + ' - ' + (r.errors ? r.errors + ' errors' : 'passed')).join('\n');
 			fb.ShowPopupMessage(report, 'Checksum Tools: report (verify)');
 		}
 		return report;
@@ -112,8 +112,8 @@ const checksumUtils = {
 	},
 	create: function ({
 		handleList = this.getSelections(), binPath = folders.xxx + 'exactfile\\exf.exe',
-		fileMask = '%1.sfv', args = '-osfv -r -d "%1" -otf "%2" *.*',
-		bOverwrite = true, bDelComments = true, header = '', bShowPopup = false,
+		fileMask = '%1.sfv', args = '-osfv -r -d "%1" -otf "%2" *.*', checkArgs = '-c "%2"',
+		bOverwrite = true, bOverwriteFailing = false, bDelComments = true, header = '', bShowPopup = false,
 		parent = void (0)
 	} = {}) {
 		const bAnimation = parent && Object.hasOwn(parent, 'switchAnimation') && Object.hasOwn(parent, 'stopAllAnimations');
@@ -123,30 +123,32 @@ const checksumUtils = {
 			handleList.Sort();
 			const paths = this.getSelectionsPaths(handleList);
 			parent.switchAnimation('Checksum Tools processing selection', false);
-			return Promise.serial(paths, (path, i) => {
+			return Promise.serial(paths, async (path, i) => {
 				const animId = 'Checksum Tools processing folder ' + (i + 1) + '/' + paths.length;
 				if (bAnimation) { parent.switchAnimation(animId, true); }
 				const { parentName, fileName, filePath } = this.getChecksumPath(path, fileMask);
-				if (this.bAbort) { return { path, fileName, checksum: null, overwritten: false, saved: false }; }
+				if (this.bAbort) { parent.switchAnimation(animId, false); return { path, fileName, checksum: null, overwritten: false, saved: false }; }
 				const bFound = _isFile(filePath);
-				if (bFound && !bOverwrite) { return { path, fileName, checksum: null, overwritten: false, saved: false }; }
+				if (bFound) {
+					if (!bOverwrite || bOverwriteFailing && !await this.runVerify({ binPath, args: checkArgs, fileName, filePath, path }).then((out) => out.errors)) {
+						parent.switchAnimation(animId, false);
+						return { path, fileName, checksum: null, overwritten: false, saved: false };
+					}
+				}
 				const overwritten = bFound ? _recycleFile(filePath) : false;
-				return _exec(_resolvePath(binPath), args.replaceAll('%1', path).replaceAll('%2', filePath))
-					.then(() => {
-						if (bAnimation) { parent.switchAnimation(animId, false); }
-						if (_isFile(filePath)) {
+				return this.runCreate({ binPath, args, fileName, filePath, path })
+					.then((out) => {
+						out.overwritten = overwritten;
+						if (out.saved) {
 							if (bDelComments || header) {
 								const { checksum, saved } = this.rewriteChecksumHeader({ parentName, fileName, filePath }, header, bDelComments);
-								return { path, fileName, checksum, overwritten, saved };
+								out.checksum = checksum; out.saved = saved;
 							}
 							console.log('Checksum Tools: ' + fileName);
-							return { path, fileName, checksum: '-not available-', overwritten, saved: true };
 						}
-						return { path, fileName, checksum: null, overwritten: false, saved: false };
+						return out;
 					})
-					.catch(() => {
-						return { path, fileName, checksum: '-not available-', overwritten: false, saved: false };
-					});
+					.finally(() => bAnimation && parent.switchAnimation(animId, false));
 			})
 				.then((results) => {
 					this.showCreateReport(results, bShowPopup);
@@ -174,31 +176,19 @@ const checksumUtils = {
 			handleList.Sort();
 			const paths = this.getSelectionsPaths(handleList);
 			parent.switchAnimation('Checksum Tools processing selection', false);
-			const errorRe = /^(\d+)\s[\w\s]*errors/mi;
 			return Promise.serial(paths, (path, i) => {
 				const animId = 'Checksum Tools verifying folder ' + (i + 1) + '/' + paths.length;
 				if (bAnimation) { parent.switchAnimation(animId, true); }
-				const idx = path.lastIndexOf('\\');
-				const parentName = idx === -1 ? '_' : path.slice(idx + 1);
-				const file = fileMask.replaceAll('%1', parentName);
-				const filePath = path + '\\' + file;
-				if (this.bAbort) { return { path, file, pass: false, errors: null }; }
+				const { fileName, filePath } = this.getChecksumPath(path, fileMask);
+				if (this.bAbort) { parent.switchAnimation(animId, false); return { path, fileName, pass: false, errors: null }; }
 				const bFound = _isFile(filePath);
-				if (!bFound) { return { path, file, pass: false, errors: null }; }
-				return _exec(_resolvePath(binPath), args.replaceAll('%1', path).replaceAll('%2', filePath))
+				if (!bFound) { parent.switchAnimation(animId, false); return { path, fileName, pass: false, errors: null }; }
+				return this.runVerify({ binPath, args, fileName, filePath, path })
 					.then((out) => {
-						if (bAnimation) { parent.switchAnimation(animId, false); }
-						if (out) { out = out.trim(); }
-						if (out && out.length) {
-							const errors = errorRe.exec(out);
-							if (errors && errors[1]) {
-								console.log('Checksum Tools: ' + file + ' - ' + errors[1] + ' errors found');
-								return { path, file, pass: false, errors: errors[1] };
-							}
-						}
-						console.log('Checksum Tools: ' + file);
-						return { path, file, pass: true, errors: 0 };
-					});
+						if (out.errors) { console.log('Checksum Tools: ' + fileName + ' - ' + out.errors + ' errors found'); }
+						else { console.log('Checksum Tools: ' + fileName); }
+						return out;
+					}).finally(() => bAnimation && parent.switchAnimation(animId, false));
 			}).then((results) => {
 				this.showVerifyReport(results);
 				return results;
@@ -250,4 +240,37 @@ const checksumUtils = {
 			return Promise.resolve([]);
 		}
 	},
+	runVerify: function ({
+		binPath = folders.xxx + 'exactfile\\exf.exe',
+		args = '-c "%2"',
+		filePath, fileName, path
+	} = {}) {
+		const errorRe = /^(\d+)\s[\w\s]*errors/mi;
+		return _exec(_resolvePath(binPath), args.replaceAll('%1', path).replaceAll('%2', filePath))
+			.then((out) => {
+				if (out) { out = out.trim(); }
+				if (out && out.length) {
+					const errors = errorRe.exec(out);
+					if (errors && errors[1]) {
+						return { path, fileName, pass: false, errors: errors[1] };
+					}
+				}
+				return { path, fileName, pass: true, errors: 0 };
+			});
+	},
+	runCreate: function ({
+		binPath = folders.xxx + 'exactfile\\exf.exe',
+		args = '-osfv -r -d "%1" -otf "%2" *.*',
+		filePath, fileName, path,
+	} = {}) {
+		return _exec(_resolvePath(binPath), args.replaceAll('%1', path).replaceAll('%2', filePath))
+			.then(() => {
+				return _isFile(filePath)
+					? { path, fileName, checksum: '-not available-', overwritten: false, saved: true }
+					: { path, fileName, checksum: null, overwritten: false, saved: false };
+			})
+			.catch(() => {
+				return { path, fileName, checksum: '-not available-', overwritten: false, saved: false };
+			});
+	}
 };
